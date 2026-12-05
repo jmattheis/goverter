@@ -6,6 +6,8 @@ import GH from './GH.vue';
 
 ## unreleased
 
+- Don't rewrite generated files when their content is unchanged <GH issue="238" pr="239"/>
+
 ## v1.11.1
 
 - Fix go1.27.2 support <GH issue="234" pr="233"/>
