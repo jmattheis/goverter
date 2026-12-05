@@ -9,6 +9,7 @@ import (
 	"sort"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/jmattheis/goverter/config"
 	"github.com/stretchr/testify/assert"
@@ -201,4 +202,24 @@ func clearDir(dir string) error {
 		}
 	}
 	return nil
+}
+
+func TestWriteFilesSkipsUnchanged(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, "sub", "generated.go")
+
+	require.NoError(t, writeFiles(map[string][]byte{path: []byte("a")}))
+
+	old := time.Date(2020, 1, 1, 0, 0, 0, 0, time.UTC)
+	require.NoError(t, os.Chtimes(path, old, old))
+
+	require.NoError(t, writeFiles(map[string][]byte{path: []byte("a")}))
+	stat, err := os.Stat(path)
+	require.NoError(t, err)
+	require.True(t, stat.ModTime().Equal(old), "unchanged file was rewritten")
+
+	require.NoError(t, writeFiles(map[string][]byte{path: []byte("b")}))
+	content, err := os.ReadFile(path)
+	require.NoError(t, err)
+	require.Equal(t, "b", string(content))
 }

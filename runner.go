@@ -1,6 +1,7 @@
 package goverter
 
 import (
+	"bytes"
 	"os"
 	"path/filepath"
 
@@ -67,6 +68,10 @@ func generateConvertersRaw(c *GenerateConfig) (map[string][]byte, error) {
 
 func writeFiles(files map[string][]byte) error {
 	for path, content := range files {
+		if existing, err := os.ReadFile(path); err == nil && bytes.Equal(existing, content) {
+			// skip unchanged files to preserve the modification time
+			continue
+		}
 		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
 			return err
 		}
